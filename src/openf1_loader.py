@@ -43,23 +43,28 @@ def neutralised_laps(race_control, total_laps):
     Race laps run under a safety car or virtual safety car.
 
     Covers every lap from deployment to the lap it ends on, plus the lap
-    after (the field is still bunched and restarting). A safety car that is
-    never called in covers the rest of the race.
+    after (the field is still bunched and restarting). If the race is red
+    flagged instead, the period ends with the standing restart lap. A
+    safety car that is never called in covers the rest of the race.
     """
     events = sorted(
         (m for m in race_control
-         if m.get("category") == "SafetyCar" and m.get("lap_number") is not None),
+         if m.get("category") in ("SafetyCar", "SessionStatus")
+         and m.get("lap_number") is not None),
         key=lambda m: m["lap_number"],
     )
     laps = set()
     deployed_on = None
     for message in events:
         text = (message.get("message") or "").upper()
-        if "DEPLOYED" in text:
-            if deployed_on is None:
+        if deployed_on is None:
+            if message["category"] == "SafetyCar" and "DEPLOYED" in text:
                 deployed_on = message["lap_number"]
-        elif ("ENDING" in text or "IN THIS LAP" in text) and deployed_on is not None:
+        elif message["category"] == "SafetyCar" and ("ENDING" in text or "IN THIS LAP" in text):
             laps.update(range(deployed_on, message["lap_number"] + 2))
+            deployed_on = None
+        elif message["category"] == "SessionStatus" and "STARTED" in text:
+            laps.update(range(deployed_on, message["lap_number"] + 1))
             deployed_on = None
     if deployed_on is not None:
         laps.update(range(deployed_on, total_laps + 1))

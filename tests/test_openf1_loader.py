@@ -127,3 +127,19 @@ def test_committed_race_data_is_usable(slug):
     assert table["Driver"].nunique() >= 15
     assert not table["LapTimeSec"].isna().any()
     assert set(table["Compound"]) <= {"SOFT", "MEDIUM", "HARD"}
+
+
+def test_red_flag_restart_ends_the_neutralised_period():
+    # Safety car, then a red flag: the car is never "called in". Racing
+    # resumes with a standing start, which is slow like lap 1.
+    laps = _laps(1, 12)
+    stints = [_stint(1, 1, 1, 12, "HARD")]
+    race_control = [
+        {"category": "SessionStatus", "lap_number": 1, "message": "SESSION STARTED"},
+        {"category": "SafetyCar", "lap_number": 4, "message": "SAFETY CAR DEPLOYED"},
+        {"category": "SessionStatus", "lap_number": 5, "message": "SESSION ABORTED"},
+        {"category": "Flag", "flag": "RED", "lap_number": 5, "message": "RED FLAG"},
+        {"category": "SessionStatus", "lap_number": 6, "message": "SESSION STARTED"},
+    ]
+    table = build_lap_table("r", laps, stints, DRIVERS, race_control)
+    assert sorted(table.query("Neutralised")["LapNumber"]) == [4, 5, 6]
