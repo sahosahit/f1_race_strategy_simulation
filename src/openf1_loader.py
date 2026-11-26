@@ -42,10 +42,12 @@ def neutralised_laps(race_control, total_laps):
     """
     Race laps run under a safety car or virtual safety car.
 
-    Covers every lap from deployment to the lap it ends on, plus the lap
-    after (the field is still bunched and restarting). If the race is red
-    flagged instead, the period ends with the standing restart lap. A
-    safety car that is never called in covers the rest of the race.
+    Race control stamps each message with the lap the leader is about to
+    complete, which runs one ahead of the lap being timed. So the slow laps
+    start one lap before the "DEPLOYED" message and end on the lap stamped
+    on "ENDING" / "IN THIS LAP". If the race is red flagged instead, the
+    period runs through the standing restart lap. A safety car that is
+    never called in covers the rest of the race.
     """
     events = sorted(
         (m for m in race_control
@@ -61,13 +63,13 @@ def neutralised_laps(race_control, total_laps):
             if message["category"] == "SafetyCar" and "DEPLOYED" in text:
                 deployed_on = message["lap_number"]
         elif message["category"] == "SafetyCar" and ("ENDING" in text or "IN THIS LAP" in text):
-            laps.update(range(deployed_on, message["lap_number"] + 2))
+            laps.update(range(deployed_on - 1, message["lap_number"] + 1))
             deployed_on = None
         elif message["category"] == "SessionStatus" and "STARTED" in text:
-            laps.update(range(deployed_on, message["lap_number"] + 1))
+            laps.update(range(deployed_on - 1, message["lap_number"] + 2))
             deployed_on = None
     if deployed_on is not None:
-        laps.update(range(deployed_on, total_laps + 1))
+        laps.update(range(deployed_on - 1, total_laps + 1))
     return laps
 
 

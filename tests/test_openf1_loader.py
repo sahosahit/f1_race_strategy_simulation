@@ -92,9 +92,12 @@ def test_lap_without_a_time_is_dropped(table):
     assert not table["LapTimeSec"].isna().any()
 
 
-def test_safety_car_laps_and_the_lap_after_are_neutralised(table):
+def test_safety_car_window_starts_one_lap_before_the_message_lap(table):
+    # Race control stamps a message with the lap the leader is about to
+    # complete, so the slow laps are the one before "DEPLOYED" up to the
+    # one stamped on "IN THIS LAP".
     neutralised = sorted(table.loc[table["Driver"] == "VER"].query("Neutralised")["LapNumber"])
-    assert neutralised == [3, 4, 5]
+    assert neutralised == [2, 3, 4]
 
 
 def test_yellow_flag_alone_does_not_neutralise(table):
@@ -111,7 +114,7 @@ def test_safety_car_still_out_at_the_end_neutralises_the_rest():
     stints = [_stint(1, 1, 1, 8, "HARD")]
     race_control = [{"category": "SafetyCar", "lap_number": 6, "message": "VIRTUAL SAFETY CAR DEPLOYED"}]
     table = build_lap_table("r", laps, stints, DRIVERS, race_control)
-    assert sorted(table.query("Neutralised")["LapNumber"]) == [6, 7, 8]
+    assert sorted(table.query("Neutralised")["LapNumber"]) == [5, 6, 7, 8]
 
 
 def test_is_dry_rejects_wet_weather_compounds():
@@ -142,4 +145,17 @@ def test_red_flag_restart_ends_the_neutralised_period():
         {"category": "SessionStatus", "lap_number": 6, "message": "SESSION STARTED"},
     ]
     table = build_lap_table("r", laps, stints, DRIVERS, race_control)
-    assert sorted(table.query("Neutralised")["LapNumber"]) == [4, 5, 6]
+    assert sorted(table.query("Neutralised")["LapNumber"]) == [3, 4, 5, 6, 7]
+
+
+@pytest.mark.parametrize("slug", sorted(RACES))
+def test_no_slow_field_lap_is_left_unflagged(slug):
+    # If the whole field is slow on a lap, something neutralised the race.
+    # Every such lap must carry the flag, so the fit never has to rely on
+    # the per-driver outlier filter to remove it.
+    table = load_race(slug)
+    racing = table[~(table["IsPitInLap"] | table["IsPitOutLap"]) & (table["LapNumber"] > 1)]
+    field_median = racing.groupby("LapNumber")["LapTimeSec"].median()
+    unflagged = field_median[~field_median.index.isin(table.loc[table["Neutralised"], "LapNumber"])]
+    slow = unflagged[unflagged > 1.05 * unflagged.median()]
+    assert slow.empty, f"slow unflagged laps: {slow.round(1).to_dict()}"
