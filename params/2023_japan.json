@@ -1,0 +1,35 @@
+{
+  "compound_offset": {
+    "HARD": 0.0,
+    "MEDIUM": 0.14375004077564627,
+    "SOFT": -0.11853644022879439
+  },
+  "deg": {
+    "HARD": {
+      "breakpoint": null,
+      "rate": 0.11470575124407262,
+      "rate_after": null
+    },
+    "MEDIUM": {
+      "breakpoint": null,
+      "rate": 0.10962868460664094,
+      "rate_after": null
+    },
+    "SOFT": {
+      "breakpoint": null,
+      "rate": 0.10951623731031214,
+      "rate_after": null
+    }
+  },
+  "fuel_effect": 0.06842462618705135,
+  "lap_noise_std": 0.6501658435779061,
+  "n_laps_fitted": {
+    "HARD": 414,
+    "MEDIUM": 206,
+    "SOFT": 50
+  },
+  "new_tyre_effect": -0.07625338484014013,
+  "pit_loss": 22.750455150646786,
+  "race": "2023_japan",
+  "total_laps": 54
+}

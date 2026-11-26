@@ -1,0 +1,29 @@
+{
+  "compound_offset": {
+    "HARD": 0.1550158139588607,
+    "MEDIUM": 0.0
+  },
+  "deg": {
+    "HARD": {
+      "breakpoint": null,
+      "rate": 0.08022163244229236,
+      "rate_after": null
+    },
+    "MEDIUM": {
+      "breakpoint": 16,
+      "rate": 0.05443930480765303,
+      "rate_after": 0.15604769305895153
+    }
+  },
+  "fuel_effect": 0.06930303262240692,
+  "lap_noise_std": 0.660223900465508,
+  "n_laps_fitted": {
+    "HARD": 394,
+    "MEDIUM": 519,
+    "SOFT": 8
+  },
+  "new_tyre_effect": 0.19647779821839575,
+  "pit_loss": 20.298450517732476,
+  "race": "2023_austin",
+  "total_laps": 56
+}

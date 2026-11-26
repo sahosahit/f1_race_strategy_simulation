@@ -1,0 +1,28 @@
+{
+  "compound_offset": {
+    "HARD": 0.0,
+    "MEDIUM": 0.0106387735468669
+  },
+  "deg": {
+    "HARD": {
+      "breakpoint": null,
+      "rate": 0.06259315786945496,
+      "rate_after": null
+    },
+    "MEDIUM": {
+      "breakpoint": null,
+      "rate": 0.08640919883527078,
+      "rate_after": null
+    }
+  },
+  "fuel_effect": 0.05821372870142888,
+  "lap_noise_std": 0.4393670905352918,
+  "n_laps_fitted": {
+    "HARD": 794,
+    "MEDIUM": 269
+  },
+  "new_tyre_effect": 0.25261691441462564,
+  "pit_loss": 22.00495715471324,
+  "race": "2023_abu_dhabi",
+  "total_laps": 59
+}

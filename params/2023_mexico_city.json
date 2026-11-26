@@ -1,0 +1,29 @@
+{
+  "compound_offset": {
+    "HARD": 0.07022228651675781,
+    "MEDIUM": 0.0
+  },
+  "deg": {
+    "HARD": {
+      "breakpoint": null,
+      "rate": 0.04804630353240071,
+      "rate_after": null
+    },
+    "MEDIUM": {
+      "breakpoint": null,
+      "rate": 0.043817467288813534,
+      "rate_after": null
+    }
+  },
+  "fuel_effect": 0.04058564710082431,
+  "lap_noise_std": 0.6735326995640987,
+  "n_laps_fitted": {
+    "HARD": 492,
+    "MEDIUM": 613,
+    "SOFT": 7
+  },
+  "new_tyre_effect": 0.05063913395811852,
+  "pit_loss": 22.334139809248768,
+  "race": "2023_mexico_city",
+  "total_laps": 72
+}

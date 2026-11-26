@@ -1,0 +1,35 @@
+{
+  "compound_offset": {
+    "HARD": 0.0,
+    "MEDIUM": -0.01842633316984926,
+    "SOFT": 0.17566707944847892
+  },
+  "deg": {
+    "HARD": {
+      "breakpoint": null,
+      "rate": 0.04754938210115836,
+      "rate_after": null
+    },
+    "MEDIUM": {
+      "breakpoint": null,
+      "rate": 0.057861026028013754,
+      "rate_after": null
+    },
+    "SOFT": {
+      "breakpoint": null,
+      "rate": 0.04462026080042728,
+      "rate_after": null
+    }
+  },
+  "fuel_effect": 0.05589297369912818,
+  "lap_noise_std": 0.5818456392378549,
+  "n_laps_fitted": {
+    "HARD": 509,
+    "MEDIUM": 374,
+    "SOFT": 324
+  },
+  "new_tyre_effect": -0.19383759772150885,
+  "pit_loss": 23.593660618321394,
+  "race": "2023_spain",
+  "total_laps": 66
+}

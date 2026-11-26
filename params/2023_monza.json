@@ -1,0 +1,28 @@
+{
+  "compound_offset": {
+    "HARD": 0.0,
+    "MEDIUM": -0.3204159128991934
+  },
+  "deg": {
+    "HARD": {
+      "breakpoint": 16,
+      "rate": 0.034996920973847094,
+      "rate_after": 0.09062205235772249
+    },
+    "MEDIUM": {
+      "breakpoint": null,
+      "rate": 0.07051576026746716,
+      "rate_after": null
+    }
+  },
+  "fuel_effect": 0.03605650686677719,
+  "lap_noise_std": 0.4440394275504648,
+  "n_laps_fitted": {
+    "HARD": 474,
+    "MEDIUM": 404
+  },
+  "new_tyre_effect": 0.3684468878713398,
+  "pit_loss": 25.128122638203138,
+  "race": "2023_monza",
+  "total_laps": 52
+}

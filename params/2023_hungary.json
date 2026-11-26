@@ -1,0 +1,29 @@
+{
+  "compound_offset": {
+    "HARD": 0.0,
+    "MEDIUM": 0.16190924746274085
+  },
+  "deg": {
+    "HARD": {
+      "breakpoint": null,
+      "rate": 0.06713761181970841,
+      "rate_after": null
+    },
+    "MEDIUM": {
+      "breakpoint": null,
+      "rate": 0.05004066443237206,
+      "rate_after": null
+    }
+  },
+  "fuel_effect": 0.04758317221628082,
+  "lap_noise_std": 0.5938462628164606,
+  "n_laps_fitted": {
+    "HARD": 723,
+    "MEDIUM": 409,
+    "SOFT": 27
+  },
+  "new_tyre_effect": 0.5123757821243548,
+  "pit_loss": 21.446998915748736,
+  "race": "2023_hungary",
+  "total_laps": 70
+}

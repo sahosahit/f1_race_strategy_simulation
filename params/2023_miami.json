@@ -1,0 +1,29 @@
+{
+  "compound_offset": {
+    "HARD": 0.0,
+    "MEDIUM": 0.06357579717687792
+  },
+  "deg": {
+    "HARD": {
+      "breakpoint": null,
+      "rate": 0.024586541069457964,
+      "rate_after": null
+    },
+    "MEDIUM": {
+      "breakpoint": null,
+      "rate": 0.020988844559329787,
+      "rate_after": null
+    }
+  },
+  "fuel_effect": 0.05130310074486978,
+  "lap_noise_std": 0.4666050399046121,
+  "n_laps_fitted": {
+    "HARD": 787,
+    "MEDIUM": 286,
+    "SOFT": 5
+  },
+  "new_tyre_effect": 0.2848169613576877,
+  "pit_loss": 19.569987082516334,
+  "race": "2023_miami",
+  "total_laps": 58
+}
