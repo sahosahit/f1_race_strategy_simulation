@@ -1,0 +1,29 @@
+{
+  "compound_offset": {
+    "HARD": 0.0,
+    "SOFT": -0.021874121974786692
+  },
+  "deg": {
+    "HARD": {
+      "breakpoint": null,
+      "rate": 0.11986332728127061,
+      "rate_after": null
+    },
+    "SOFT": {
+      "breakpoint": null,
+      "rate": 0.12927598056043083,
+      "rate_after": null
+    }
+  },
+  "fuel_effect": 0.07668217827214127,
+  "lap_noise_std": 0.5372809510585151,
+  "n_laps_fitted": {
+    "HARD": 496,
+    "MEDIUM": 8,
+    "SOFT": 379
+  },
+  "new_tyre_effect": 0.09642515789793128,
+  "pit_loss": 24.464507241574083,
+  "race": "2023_bahrain",
+  "total_laps": 57
+}

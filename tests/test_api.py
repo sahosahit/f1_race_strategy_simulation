@@ -1,109 +1,126 @@
-"""Tests for FastAPI endpoints."""
+"""Tests for the FastAPI endpoints, running on the fitted Bahrain parameters."""
 
 import pytest
-import sys
-import os
-
-sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
-
 from fastapi.testclient import TestClient
+
 from api.main import app
 
+ALL_COMPOUNDS = {"SOFT", "MEDIUM", "HARD"}
 
-@pytest.fixture
+
+@pytest.fixture(scope="module")
 def client():
     with TestClient(app) as c:
         yield c
 
 
-class TestHealthEndpoint:
-    def test_health_returns_200(self, client):
-        response = client.get("/health")
-        assert response.status_code == 200
-        data = response.json()
+@pytest.fixture(scope="module")
+def race(client):
+    """Total laps and the two best-supported compounds, read from the API itself."""
+    config = client.get("/config").json()
+    fitted = config["parameters"]["n_laps_fitted"]
+    available = client.get("/health").json()["compounds_available"]
+    first, second = sorted(available, key=lambda c: -fitted[c])[:2]
+    return {"total_laps": config["parameters"]["total_laps"], "a": first, "b": second,
+            "available": available}
+
+
+def _one_stop(race, pit_lap=20):
+    return [[race["b"], pit_lap], [race["a"], race["total_laps"] - pit_lap]]
+
+
+class TestHealth:
+    def test_lists_only_fitted_compounds(self, client):
+        data = client.get("/health").json()
         assert data["status"] == "healthy"
-        assert "SOFT" in data["compounds_available"]
-        assert "MEDIUM" in data["compounds_available"]
-        assert "HARD" in data["compounds_available"]
+        assert len(data["compounds_available"]) >= 2
+        assert set(data["compounds_available"]) <= ALL_COMPOUNDS
+        assert data["race"] == "2023_bahrain"
 
 
 class TestSimulateRace:
-    def test_simulate_1stop(self, client):
-        response = client.post("/simulate/race", json={
-            "strategy": [["MEDIUM", 30], ["HARD", 27]],
-            "base_pace": 93.0,
-            "total_laps": 57,
-        })
+    def test_one_stop(self, client, race):
+        response = client.post("/simulate/race", json={"strategy": _one_stop(race)})
         assert response.status_code == 200
         data = response.json()
-        assert "race_time_seconds" in data
         assert data["pit_stops"] == 1
         assert data["race_time_seconds"] > 0
+        assert data["pit_time_total"] == pytest.approx(data["pit_loss"])
 
-    def test_simulate_invalid_stint_sum(self, client):
-        response = client.post("/simulate/race", json={
-            "strategy": [["MEDIUM", 30], ["HARD", 20]],
-            "total_laps": 57,
-        })
-        data = response.json()
+    def test_stint_laps_must_cover_the_race(self, client, race):
+        strategy = [[race["a"], 10], [race["b"], 10]]
+        assert "error" in client.post("/simulate/race", json={"strategy": strategy}).json()
+
+    def test_unfitted_compound_returns_error(self, client, race):
+        missing = sorted(ALL_COMPOUNDS - set(race["available"]))
+        if not missing:
+            pytest.skip("every compound is fitted for this race")
+        strategy = [[missing[0], 20], [race["a"], race["total_laps"] - 20]]
+        data = client.post("/simulate/race", json={"strategy": strategy}).json()
         assert "error" in data
+        assert race["a"] in data["error"]
 
 
 class TestSimulateCompare:
-    def test_compare_strategies(self, client):
+    def test_compare_strategies(self, client, race):
+        laps = race["total_laps"]
         response = client.post("/simulate/compare", json={
             "strategies": {
-                "1-Stop": [["MEDIUM", 30], ["HARD", 27]],
-                "2-Stop": [["SOFT", 18], ["MEDIUM", 20], ["HARD", 19]],
+                "1-Stop": _one_stop(race),
+                "2-Stop": [[race["b"], 15], [race["b"], 15], [race["a"], laps - 30]],
             },
             "n_runs": 50,
         })
         assert response.status_code == 200
         data = response.json()
-        assert "1-Stop" in data["results"]
-        assert "2-Stop" in data["results"]
-        assert "fastest_strategy" in data
-        assert "gap_seconds" in data
+        assert set(data["results"]) == {"1-Stop", "2-Stop"}
+        assert data["fastest_strategy"] in data["results"]
+        assert data["gap_seconds"] >= 0
+
+    def test_same_request_gives_same_answer(self, client, race):
+        body = {"strategies": {"1-Stop": _one_stop(race)}, "n_runs": 50}
+        first = client.post("/simulate/compare", json=body).json()
+        second = client.post("/simulate/compare", json=body).json()
+        assert first == second
 
 
-class TestDegradationEndpoint:
-    def test_get_hard_degradation(self, client):
-        response = client.get("/degradation/HARD?max_laps=20")
-        assert response.status_code == 200
-        data = response.json()
-        assert data["compound"] == "HARD"
+class TestDegradation:
+    def test_curve_for_a_fitted_compound(self, client, race):
+        data = client.get(f"/degradation/{race['a']}?max_laps=20").json()
+        assert data["compound"] == race["a"]
         assert len(data["degradation_curve"]) == 20
+        assert data["degradation_curve"][0] == 0.0
 
-    def test_invalid_compound(self, client):
-        response = client.get("/degradation/ULTRASOFT")
-        data = response.json()
-        assert "error" in data
+    def test_unknown_compound(self, client):
+        assert "error" in client.get("/degradation/ULTRASOFT").json()
 
 
 class TestOptimize:
-    def test_optimize_returns_result(self, client):
+    def test_returns_a_pit_lap_inside_the_window(self, client, race):
         response = client.post("/optimize", json={
-            "first_compound": "MEDIUM",
-            "second_compound": "HARD",
-            "total_laps": 57,
-            "base_pace": 93.0,
-            "min_pit_lap": 25,
-            "max_pit_lap": 35,
+            "first_compound": race["b"], "second_compound": race["a"],
+            "min_pit_lap": 15, "max_pit_lap": 25,
         })
         assert response.status_code == 200
         data = response.json()
-        assert "optimal_pit_lap" in data
-        assert 25 <= data["optimal_pit_lap"] <= 35
-        assert data["optimal_race_time"] > 0
+        assert 15 <= data["optimal_pit_lap"] <= 25
+        assert len(data["sweep_results"]) == 11
+
+    def test_unfitted_compound_returns_error(self, client, race):
+        missing = sorted(ALL_COMPOUNDS - set(race["available"]))
+        if not missing:
+            pytest.skip("every compound is fitted for this race")
+        data = client.post("/optimize", json={
+            "first_compound": missing[0], "second_compound": race["a"],
+        }).json()
+        assert "error" in data
 
 
-class TestConfigEndpoint:
-    def test_config_returns_parameters(self, client):
-        response = client.get("/config")
-        assert response.status_code == 200
-        data = response.json()
-        assert "race" in data
-        assert "fuel" in data
-        assert "tyres" in data
-        assert "simulation" in data
-        assert data["race"]["total_laps"] == 57
+class TestConfig:
+    def test_config_reports_fitted_parameters(self, client):
+        data = client.get("/config").json()
+        parameters = data["parameters"]
+        assert parameters["fuel_effect"] >= 0
+        assert parameters["pit_loss"] > 0
+        assert "n_laps_fitted" in parameters
+        assert data["simulation"]["monte_carlo_runs"] > 0
