@@ -92,12 +92,35 @@ def test_lap_without_a_time_is_dropped(table):
     assert not table["LapTimeSec"].isna().any()
 
 
-def test_safety_car_window_starts_one_lap_before_the_message_lap(table):
+def test_safety_car_window_runs_from_the_lap_before_deployment_to_the_restart_lap(table):
     # Race control stamps a message with the lap the leader is about to
-    # complete, so the slow laps are the one before "DEPLOYED" up to the
-    # one stamped on "IN THIS LAP".
+    # complete, so the slow laps start one before "DEPLOYED". After a full
+    # safety car the restart lap (one after "IN THIS LAP") is slow as well.
     neutralised = sorted(table.loc[table["Driver"] == "VER"].query("Neutralised")["LapNumber"])
-    assert neutralised == [2, 3, 4]
+    assert neutralised == [2, 3, 4, 5]
+
+
+def test_virtual_safety_car_ends_on_the_lap_it_is_withdrawn():
+    laps = _laps(1, 12)
+    stints = [_stint(1, 1, 1, 12, "HARD")]
+    race_control = [
+        {"category": "SafetyCar", "lap_number": 6, "message": "VIRTUAL SAFETY CAR DEPLOYED"},
+        {"category": "SafetyCar", "lap_number": 7, "message": "VIRTUAL SAFETY CAR ENDING"},
+    ]
+    table = build_lap_table("r", laps, stints, DRIVERS, race_control)
+    assert sorted(table.query("Neutralised")["LapNumber"]) == [5, 6, 7]
+
+
+def test_red_flag_without_a_safety_car_is_neutralised_through_the_restart():
+    laps = _laps(1, 12)
+    stints = [_stint(1, 1, 1, 12, "HARD")]
+    race_control = [
+        {"category": "SessionStatus", "lap_number": 1, "message": "SESSION STARTED"},
+        {"category": "Flag", "flag": "RED", "lap_number": 1, "message": "RED FLAG"},
+        {"category": "SessionStatus", "lap_number": 2, "message": "SESSION STARTED"},
+    ]
+    table = build_lap_table("r", laps, stints, DRIVERS, race_control)
+    assert sorted(table.query("Neutralised")["LapNumber"]) == [1, 2, 3]
 
 
 def test_yellow_flag_alone_does_not_neutralise(table):
@@ -157,5 +180,14 @@ def test_no_slow_field_lap_is_left_unflagged(slug):
     racing = table[~(table["IsPitInLap"] | table["IsPitOutLap"]) & (table["LapNumber"] > 1)]
     field_median = racing.groupby("LapNumber")["LapTimeSec"].median()
     unflagged = field_median[~field_median.index.isin(table.loc[table["Neutralised"], "LapNumber"])]
-    slow = unflagged[unflagged > 1.05 * unflagged.median()]
+    slow = unflagged[unflagged > 1.05 * unflagged.rolling(7, center=True, min_periods=3).median()]
     assert slow.empty, f"slow unflagged laps: {slow.round(1).to_dict()}"
+
+
+def test_first_timed_lap_after_an_aborted_start_is_treated_as_a_standing_start():
+    # A red flag on lap 1 can leave the early laps untimed. The first lap that
+    # does have a time is then the standing restart, and is slow like lap 1.
+    laps = _laps(1, 10, missing={1, 2})
+    stints = [_stint(1, 1, 1, 10, "HARD")]
+    table = build_lap_table("r", laps, stints, DRIVERS, [])
+    assert sorted(table.query("Neutralised")["LapNumber"]) == [3]

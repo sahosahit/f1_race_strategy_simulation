@@ -19,7 +19,7 @@ Race,Driver,LapNumber,LapTimeSec,Stint,Compound,TyreLife,FittedNew,IsPitInLap,Is
 2023_saudi_arabia,ALB,18,150.389,2,HARD,0,True,False,True,True,51
 2023_saudi_arabia,ALB,19,130.688,2,HARD,1,True,False,False,True,51
 2023_saudi_arabia,ALB,20,148.46,2,HARD,2,True,False,False,True,51
-2023_saudi_arabia,ALB,21,99.011,2,HARD,3,True,False,False,False,51
+2023_saudi_arabia,ALB,21,99.011,2,HARD,3,True,False,False,True,51
 2023_saudi_arabia,ALB,22,96.964,2,HARD,4,True,False,False,False,51
 2023_saudi_arabia,ALB,23,95.656,2,HARD,5,True,False,False,False,51
 2023_saudi_arabia,ALB,24,95.567,2,HARD,6,True,False,False,False,51
@@ -46,7 +46,7 @@ Race,Driver,LapNumber,LapTimeSec,Stint,Compound,TyreLife,FittedNew,IsPitInLap,Is
 2023_saudi_arabia,ALO,18,129.623,1,MEDIUM,17,True,True,False,True,51
 2023_saudi_arabia,ALO,19,184.156,2,HARD,1,False,False,True,True,51
 2023_saudi_arabia,ALO,20,159.344,2,HARD,2,False,False,False,True,51
-2023_saudi_arabia,ALO,21,96.033,2,HARD,3,False,False,False,False,51
+2023_saudi_arabia,ALO,21,96.033,2,HARD,3,False,False,False,True,51
 2023_saudi_arabia,ALO,22,94.738,2,HARD,4,False,False,False,False,51
 2023_saudi_arabia,ALO,23,94.771,2,HARD,5,False,False,False,False,51
 2023_saudi_arabia,ALO,24,94.836,2,HARD,6,False,False,False,False,51
@@ -96,7 +96,7 @@ Race,Driver,LapNumber,LapTimeSec,Stint,Compound,TyreLife,FittedNew,IsPitInLap,Is
 2023_saudi_arabia,BOT,18,151.15,3,MEDIUM,0,True,False,True,True,51
 2023_saudi_arabia,BOT,19,115.77,3,MEDIUM,1,True,False,False,True,51
 2023_saudi_arabia,BOT,20,128.105,3,MEDIUM,2,True,False,False,True,51
-2023_saudi_arabia,BOT,21,99.065,3,MEDIUM,3,True,False,False,False,51
+2023_saudi_arabia,BOT,21,99.065,3,MEDIUM,3,True,False,False,True,51
 2023_saudi_arabia,BOT,22,98.366,3,MEDIUM,4,True,False,False,False,51
 2023_saudi_arabia,BOT,23,98.218,3,MEDIUM,5,True,False,False,False,51
 2023_saudi_arabia,BOT,24,96.239,3,MEDIUM,6,True,False,False,False,51
@@ -145,7 +145,7 @@ Race,Driver,LapNumber,LapTimeSec,Stint,Compound,TyreLife,FittedNew,IsPitInLap,Is
 2023_saudi_arabia,DEV,18,149.507,2,HARD,0,True,False,True,True,51
 2023_saudi_arabia,DEV,19,127.643,2,HARD,1,True,False,False,True,51
 2023_saudi_arabia,DEV,20,146.031,2,HARD,2,True,False,False,True,51
-2023_saudi_arabia,DEV,21,99.388,2,HARD,3,True,False,False,False,51
+2023_saudi_arabia,DEV,21,99.388,2,HARD,3,True,False,False,True,51
 2023_saudi_arabia,DEV,22,97.424,2,HARD,4,True,False,False,False,51
 2023_saudi_arabia,DEV,23,97.103,2,HARD,5,True,False,False,False,51
 2023_saudi_arabia,DEV,24,95.386,2,HARD,6,True,False,False,False,51
@@ -195,7 +195,7 @@ Race,Driver,LapNumber,LapTimeSec,Stint,Compound,TyreLife,FittedNew,IsPitInLap,Is
 2023_saudi_arabia,GAS,18,135.212,2,HARD,3,True,False,False,True,51
 2023_saudi_arabia,GAS,19,132.712,2,HARD,4,True,False,False,True,51
 2023_saudi_arabia,GAS,20,150.632,2,HARD,5,True,False,False,True,51
-2023_saudi_arabia,GAS,21,98.374,2,HARD,6,True,False,False,False,51
+2023_saudi_arabia,GAS,21,98.374,2,HARD,6,True,False,False,True,51
 2023_saudi_arabia,GAS,22,96.576,2,HARD,7,True,False,False,False,51
 2023_saudi_arabia,GAS,23,95.918,2,HARD,8,True,False,False,False,51
 2023_saudi_arabia,GAS,24,95.322,2,HARD,9,True,False,False,False,51
@@ -245,7 +245,7 @@ Race,Driver,LapNumber,LapTimeSec,Stint,Compound,TyreLife,FittedNew,IsPitInLap,Is
 2023_saudi_arabia,HAM,18,136.76,1,HARD,17,True,True,False,True,51
 2023_saudi_arabia,HAM,19,160.428,2,MEDIUM,0,True,False,True,True,51
 2023_saudi_arabia,HAM,20,154.637,2,MEDIUM,1,True,False,False,True,51
-2023_saudi_arabia,HAM,21,97.234,2,MEDIUM,2,True,False,False,False,51
+2023_saudi_arabia,HAM,21,97.234,2,MEDIUM,2,True,False,False,True,51
 2023_saudi_arabia,HAM,22,95.182,2,MEDIUM,3,True,False,False,False,51
 2023_saudi_arabia,HAM,23,94.715,2,MEDIUM,4,True,False,False,False,51
 2023_saudi_arabia,HAM,24,94.335,2,MEDIUM,5,True,False,False,False,51
@@ -295,7 +295,7 @@ Race,Driver,LapNumber,LapTimeSec,Stint,Compound,TyreLife,FittedNew,IsPitInLap,Is
 2023_saudi_arabia,HUL,18,136.855,2,HARD,6,True,False,False,True,51
 2023_saudi_arabia,HUL,19,127.15,2,HARD,7,True,False,False,True,51
 2023_saudi_arabia,HUL,20,146.826,2,HARD,8,True,False,False,True,51
-2023_saudi_arabia,HUL,21,98.42,2,HARD,9,True,False,False,False,51
+2023_saudi_arabia,HUL,21,98.42,2,HARD,9,True,False,False,True,51
 2023_saudi_arabia,HUL,22,96.951,2,HARD,10,True,False,False,False,51
 2023_saudi_arabia,HUL,23,95.533,2,HARD,11,True,False,False,False,51
 2023_saudi_arabia,HUL,24,95.782,2,HARD,12,True,False,False,False,51
@@ -345,7 +345,7 @@ Race,Driver,LapNumber,LapTimeSec,Stint,Compound,TyreLife,FittedNew,IsPitInLap,Is
 2023_saudi_arabia,LEC,18,134.267,2,HARD,1,True,False,False,True,51
 2023_saudi_arabia,LEC,19,143.866,2,HARD,2,True,False,False,True,51
 2023_saudi_arabia,LEC,20,153.149,2,HARD,3,True,False,False,True,51
-2023_saudi_arabia,LEC,21,98.031,2,HARD,4,True,False,False,False,51
+2023_saudi_arabia,LEC,21,98.031,2,HARD,4,True,False,False,True,51
 2023_saudi_arabia,LEC,22,95.7,2,HARD,5,True,False,False,False,51
 2023_saudi_arabia,LEC,23,94.853,2,HARD,6,True,False,False,False,51
 2023_saudi_arabia,LEC,24,95.403,2,HARD,7,True,False,False,False,51
@@ -395,7 +395,7 @@ Race,Driver,LapNumber,LapTimeSec,Stint,Compound,TyreLife,FittedNew,IsPitInLap,Is
 2023_saudi_arabia,MAG,18,136.205,2,HARD,9,True,False,False,True,51
 2023_saudi_arabia,MAG,19,131.086,2,HARD,10,True,False,False,True,51
 2023_saudi_arabia,MAG,20,149.075,2,HARD,11,True,False,False,True,51
-2023_saudi_arabia,MAG,21,98.649,2,HARD,12,True,False,False,False,51
+2023_saudi_arabia,MAG,21,98.649,2,HARD,12,True,False,False,True,51
 2023_saudi_arabia,MAG,22,96.88,2,HARD,13,True,False,False,False,51
 2023_saudi_arabia,MAG,23,95.702,2,HARD,14,True,False,False,False,51
 2023_saudi_arabia,MAG,24,95.279,2,HARD,15,True,False,False,False,51
@@ -445,7 +445,7 @@ Race,Driver,LapNumber,LapTimeSec,Stint,Compound,TyreLife,FittedNew,IsPitInLap,Is
 2023_saudi_arabia,NOR,18,137.711,2,HARD,15,True,False,False,True,51
 2023_saudi_arabia,NOR,19,120.488,2,HARD,16,True,True,False,True,51
 2023_saudi_arabia,NOR,20,138.348,3,MEDIUM,0,True,False,True,True,51
-2023_saudi_arabia,NOR,21,99.3,3,MEDIUM,1,True,False,False,False,51
+2023_saudi_arabia,NOR,21,99.3,3,MEDIUM,1,True,False,False,True,51
 2023_saudi_arabia,NOR,22,97.7,3,MEDIUM,2,True,False,False,False,51
 2023_saudi_arabia,NOR,23,96.253,3,MEDIUM,3,True,False,False,False,51
 2023_saudi_arabia,NOR,24,96.251,3,MEDIUM,4,True,False,False,False,51
@@ -495,7 +495,7 @@ Race,Driver,LapNumber,LapTimeSec,Stint,Compound,TyreLife,FittedNew,IsPitInLap,Is
 2023_saudi_arabia,OCO,18,134.175,2,HARD,1,True,False,False,True,51
 2023_saudi_arabia,OCO,19,134.215,2,HARD,2,True,False,False,True,51
 2023_saudi_arabia,OCO,20,151.924,2,HARD,3,True,False,False,True,51
-2023_saudi_arabia,OCO,21,98.033,2,HARD,4,True,False,False,False,51
+2023_saudi_arabia,OCO,21,98.033,2,HARD,4,True,False,False,True,51
 2023_saudi_arabia,OCO,22,96.558,2,HARD,5,True,False,False,False,51
 2023_saudi_arabia,OCO,23,95.212,2,HARD,6,True,False,False,False,51
 2023_saudi_arabia,OCO,24,94.882,2,HARD,7,True,False,False,False,51
@@ -545,7 +545,7 @@ Race,Driver,LapNumber,LapTimeSec,Stint,Compound,TyreLife,FittedNew,IsPitInLap,Is
 2023_saudi_arabia,PER,18,127.357,1,MEDIUM,17,True,True,False,True,51
 2023_saudi_arabia,PER,19,190.334,2,HARD,0,True,False,True,True,51
 2023_saudi_arabia,PER,20,160.799,2,HARD,1,True,False,False,True,51
-2023_saudi_arabia,PER,21,94.557,2,HARD,2,True,False,False,False,51
+2023_saudi_arabia,PER,21,94.557,2,HARD,2,True,False,False,True,51
 2023_saudi_arabia,PER,22,93.895,2,HARD,3,True,False,False,False,51
 2023_saudi_arabia,PER,23,93.464,2,HARD,4,True,False,False,False,51
 2023_saudi_arabia,PER,24,93.44,2,HARD,5,True,False,False,False,51
@@ -595,7 +595,7 @@ Race,Driver,LapNumber,LapTimeSec,Stint,Compound,TyreLife,FittedNew,IsPitInLap,Is
 2023_saudi_arabia,PIA,18,136.427,2,HARD,16,True,False,False,True,51
 2023_saudi_arabia,PIA,19,127.588,2,HARD,17,True,False,False,True,51
 2023_saudi_arabia,PIA,20,143.704,2,HARD,18,True,False,False,True,51
-2023_saudi_arabia,PIA,21,99.663,2,HARD,19,True,False,False,False,51
+2023_saudi_arabia,PIA,21,99.663,2,HARD,19,True,False,False,True,51
 2023_saudi_arabia,PIA,22,97.626,2,HARD,20,True,False,False,False,51
 2023_saudi_arabia,PIA,23,96.562,2,HARD,21,True,False,False,False,51
 2023_saudi_arabia,PIA,24,96.405,2,HARD,22,True,False,False,False,51
@@ -645,7 +645,7 @@ Race,Driver,LapNumber,LapTimeSec,Stint,Compound,TyreLife,FittedNew,IsPitInLap,Is
 2023_saudi_arabia,RUS,18,132.217,1,MEDIUM,17,True,True,False,True,51
 2023_saudi_arabia,RUS,19,175.488,2,HARD,0,True,False,True,True,51
 2023_saudi_arabia,RUS,20,157.575,2,HARD,1,True,False,False,True,51
-2023_saudi_arabia,RUS,21,96.802,2,HARD,2,True,False,False,False,51
+2023_saudi_arabia,RUS,21,96.802,2,HARD,2,True,False,False,True,51
 2023_saudi_arabia,RUS,22,95.07,2,HARD,3,True,False,False,False,51
 2023_saudi_arabia,RUS,23,94.958,2,HARD,4,True,False,False,False,51
 2023_saudi_arabia,RUS,24,95.063,2,HARD,5,True,False,False,False,51
@@ -695,7 +695,7 @@ Race,Driver,LapNumber,LapTimeSec,Stint,Compound,TyreLife,FittedNew,IsPitInLap,Is
 2023_saudi_arabia,SAI,18,132.896,2,HARD,2,True,False,False,True,51
 2023_saudi_arabia,SAI,19,145.323,2,HARD,3,True,False,False,True,51
 2023_saudi_arabia,SAI,20,155.497,2,HARD,4,True,False,False,True,51
-2023_saudi_arabia,SAI,21,97.37,2,HARD,5,True,False,False,False,51
+2023_saudi_arabia,SAI,21,97.37,2,HARD,5,True,False,False,True,51
 2023_saudi_arabia,SAI,22,96.313,2,HARD,6,True,False,False,False,51
 2023_saudi_arabia,SAI,23,95.041,2,HARD,7,True,False,False,False,51
 2023_saudi_arabia,SAI,24,94.656,2,HARD,8,True,False,False,False,51
@@ -745,7 +745,7 @@ Race,Driver,LapNumber,LapTimeSec,Stint,Compound,TyreLife,FittedNew,IsPitInLap,Is
 2023_saudi_arabia,SAR,18,136.225,1,HARD,17,True,True,False,True,51
 2023_saudi_arabia,SAR,19,142.638,2,MEDIUM,0,True,False,True,True,51
 2023_saudi_arabia,SAR,20,144.92,2,MEDIUM,1,True,False,False,True,51
-2023_saudi_arabia,SAR,21,98.699,2,MEDIUM,2,True,False,False,False,51
+2023_saudi_arabia,SAR,21,98.699,2,MEDIUM,2,True,False,False,True,51
 2023_saudi_arabia,SAR,22,97.11,2,MEDIUM,3,True,False,False,False,51
 2023_saudi_arabia,SAR,23,95.822,2,MEDIUM,4,True,False,False,False,51
 2023_saudi_arabia,SAR,24,95.557,2,MEDIUM,5,True,False,False,False,51
@@ -811,7 +811,7 @@ Race,Driver,LapNumber,LapTimeSec,Stint,Compound,TyreLife,FittedNew,IsPitInLap,Is
 2023_saudi_arabia,TSU,18,149.289,2,HARD,0,True,False,True,True,51
 2023_saudi_arabia,TSU,19,134.657,2,HARD,1,True,False,False,True,51
 2023_saudi_arabia,TSU,20,152.401,2,HARD,2,True,False,False,True,51
-2023_saudi_arabia,TSU,21,98.152,2,HARD,3,True,False,False,False,51
+2023_saudi_arabia,TSU,21,98.152,2,HARD,3,True,False,False,True,51
 2023_saudi_arabia,TSU,22,96.197,2,HARD,4,True,False,False,False,51
 2023_saudi_arabia,TSU,23,95.717,2,HARD,5,True,False,False,False,51
 2023_saudi_arabia,TSU,24,96.425,2,HARD,6,True,False,False,False,51
@@ -861,7 +861,7 @@ Race,Driver,LapNumber,LapTimeSec,Stint,Compound,TyreLife,FittedNew,IsPitInLap,Is
 2023_saudi_arabia,VER,18,134.348,1,MEDIUM,17,True,True,False,True,51
 2023_saudi_arabia,VER,19,167.259,2,HARD,0,True,False,True,True,51
 2023_saudi_arabia,VER,20,156.511,2,HARD,1,True,False,False,True,51
-2023_saudi_arabia,VER,21,96.946,2,HARD,2,True,False,False,False,51
+2023_saudi_arabia,VER,21,96.946,2,HARD,2,True,False,False,True,51
 2023_saudi_arabia,VER,22,94.973,2,HARD,3,True,False,False,False,51
 2023_saudi_arabia,VER,23,94.115,2,HARD,4,True,False,False,False,51
 2023_saudi_arabia,VER,24,94.146,2,HARD,5,True,False,False,False,51
@@ -911,7 +911,7 @@ Race,Driver,LapNumber,LapTimeSec,Stint,Compound,TyreLife,FittedNew,IsPitInLap,Is
 2023_saudi_arabia,ZHO,18,137.713,2,HARD,6,True,True,False,True,51
 2023_saudi_arabia,ZHO,19,135.298,3,MEDIUM,0,True,False,True,True,51
 2023_saudi_arabia,ZHO,20,141.617,3,MEDIUM,1,True,False,False,True,51
-2023_saudi_arabia,ZHO,21,98.769,3,MEDIUM,2,True,False,False,False,51
+2023_saudi_arabia,ZHO,21,98.769,3,MEDIUM,2,True,False,False,True,51
 2023_saudi_arabia,ZHO,22,97.391,3,MEDIUM,3,True,False,False,False,51
 2023_saudi_arabia,ZHO,23,96.346,3,MEDIUM,4,True,False,False,False,51
 2023_saudi_arabia,ZHO,24,95.452,3,MEDIUM,5,True,False,False,False,51

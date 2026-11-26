@@ -1,13 +1,13 @@
 {
   "overall": {
     "n_races": 10,
-    "n_drivers": 154,
-    "n_laps": 5547,
-    "model_mae": 0.4826,
-    "baseline_mae": 1.5428,
-    "fuel_baseline_mae": 0.6375,
-    "model_total_err_pct_median": 0.2363,
-    "baseline_total_err_pct_median": 1.6429
+    "n_drivers": 153,
+    "n_laps": 5497,
+    "model_mae": 0.4769,
+    "baseline_mae": 1.5467,
+    "fuel_baseline_mae": 0.6194,
+    "model_total_err_pct_median": 0.2366,
+    "baseline_total_err_pct_median": 1.6513
   },
   "races": [
     {
@@ -209,12 +209,12 @@
     {
       "race": "2023_saudi_arabia",
       "n_drivers": 13,
-      "n_laps": 399,
-      "model_mae": 0.5609,
-      "baseline_mae": 1.766,
-      "fuel_baseline_mae": 0.7413,
-      "model_total_err_pct_median": 0.204,
-      "baseline_total_err_pct_median": 1.717,
+      "n_laps": 386,
+      "model_mae": 0.4919,
+      "baseline_mae": 1.7719,
+      "fuel_baseline_mae": 0.4986,
+      "model_total_err_pct_median": 0.1737,
+      "baseline_total_err_pct_median": 1.8471,
       "skipped_drivers": [
         "ALB",
         "BOT",
@@ -227,133 +227,133 @@
       "per_driver": [
         {
           "driver": "ALO",
-          "n_laps": 30,
-          "model_mae": 0.2984,
-          "baseline_mae": 1.4599,
-          "fuel_baseline_mae": 0.3948,
-          "mean_error": 0.2241,
-          "model_total_err_pct": 0.2395,
-          "baseline_total_err_pct": 1.4831
+          "n_laps": 29,
+          "model_mae": 0.3203,
+          "baseline_mae": 1.4728,
+          "fuel_baseline_mae": 0.219,
+          "mean_error": 0.2831,
+          "model_total_err_pct": 0.3029,
+          "baseline_total_err_pct": 1.5756
         },
         {
           "driver": "DEV",
-          "n_laps": 30,
-          "model_mae": 0.5106,
-          "baseline_mae": 1.8324,
-          "fuel_baseline_mae": 0.7492,
-          "mean_error": -0.0357,
-          "model_total_err_pct": 0.0375,
-          "baseline_total_err_pct": 1.704
+          "n_laps": 29,
+          "model_mae": 0.4255,
+          "baseline_mae": 1.8108,
+          "fuel_baseline_mae": 0.447,
+          "mean_error": -0.0376,
+          "model_total_err_pct": 0.0395,
+          "baseline_total_err_pct": 1.8545
         },
         {
           "driver": "GAS",
-          "n_laps": 31,
-          "model_mae": 0.3328,
-          "baseline_mae": 1.8636,
-          "fuel_baseline_mae": 0.7378,
-          "mean_error": -0.0181,
-          "model_total_err_pct": 0.0191,
-          "baseline_total_err_pct": 1.8151
+          "n_laps": 30,
+          "model_mae": 0.2597,
+          "baseline_mae": 1.858,
+          "fuel_baseline_mae": 0.3688,
+          "mean_error": -0.0932,
+          "model_total_err_pct": 0.0986,
+          "baseline_total_err_pct": 1.9497
         },
         {
           "driver": "HAM",
-          "n_laps": 30,
-          "model_mae": 1.4807,
-          "baseline_mae": 2.3399,
-          "fuel_baseline_mae": 1.4885,
-          "mean_error": -1.4189,
-          "model_total_err_pct": 1.5116,
-          "baseline_total_err_pct": 2.4147
+          "n_laps": 29,
+          "model_mae": 1.404,
+          "baseline_mae": 2.3827,
+          "fuel_baseline_mae": 1.1679,
+          "mean_error": -1.404,
+          "model_total_err_pct": 1.4976,
+          "baseline_total_err_pct": 2.5415
         },
         {
           "driver": "HUL",
-          "n_laps": 34,
-          "model_mae": 0.4488,
-          "baseline_mae": 1.5846,
-          "fuel_baseline_mae": 0.5642,
-          "mean_error": 0.3249,
-          "model_total_err_pct": 0.3412,
-          "baseline_total_err_pct": 1.531
+          "n_laps": 33,
+          "model_mae": 0.3889,
+          "baseline_mae": 1.5799,
+          "fuel_baseline_mae": 0.3393,
+          "mean_error": 0.2004,
+          "model_total_err_pct": 0.2107,
+          "baseline_total_err_pct": 1.6344
         },
         {
           "driver": "OCO",
-          "n_laps": 30,
-          "model_mae": 0.3276,
-          "baseline_mae": 1.7891,
-          "fuel_baseline_mae": 0.6673,
-          "mean_error": 0.0059,
-          "model_total_err_pct": 0.0063,
-          "baseline_total_err_pct": 1.7349
+          "n_laps": 29,
+          "model_mae": 0.2331,
+          "baseline_mae": 1.7868,
+          "fuel_baseline_mae": 0.3254,
+          "mean_error": -0.006,
+          "model_total_err_pct": 0.0064,
+          "baseline_total_err_pct": 1.8647
         },
         {
           "driver": "PER",
-          "n_laps": 30,
-          "model_mae": 0.5246,
-          "baseline_mae": 1.6755,
-          "fuel_baseline_mae": 0.6579,
-          "mean_error": -0.1164,
-          "model_total_err_pct": 0.1253,
-          "baseline_total_err_pct": 1.8038
+          "n_laps": 29,
+          "model_mae": 0.4261,
+          "baseline_mae": 1.733,
+          "fuel_baseline_mae": 0.5187,
+          "mean_error": -0.0002,
+          "model_total_err_pct": 0.0002,
+          "baseline_total_err_pct": 1.8668
         },
         {
           "driver": "RUS",
-          "n_laps": 30,
-          "model_mae": 0.3175,
-          "baseline_mae": 1.7201,
-          "fuel_baseline_mae": 0.6357,
-          "mean_error": -0.0565,
-          "model_total_err_pct": 0.0603,
-          "baseline_total_err_pct": 1.7318
+          "n_laps": 29,
+          "model_mae": 0.2368,
+          "baseline_mae": 1.7293,
+          "fuel_baseline_mae": 0.3072,
+          "mean_error": 0.005,
+          "model_total_err_pct": 0.0054,
+          "baseline_total_err_pct": 1.8471
         },
         {
           "driver": "SAI",
-          "n_laps": 30,
-          "model_mae": 0.3064,
-          "baseline_mae": 1.7732,
-          "fuel_baseline_mae": 0.6207,
-          "mean_error": 0.0936,
-          "model_total_err_pct": 0.0996,
-          "baseline_total_err_pct": 1.717
+          "n_laps": 29,
+          "model_mae": 0.2614,
+          "baseline_mae": 1.7751,
+          "fuel_baseline_mae": 0.3029,
+          "mean_error": 0.0563,
+          "model_total_err_pct": 0.0599,
+          "baseline_total_err_pct": 1.8414
         },
         {
           "driver": "SAR",
-          "n_laps": 30,
-          "model_mae": 0.6081,
-          "baseline_mae": 1.519,
-          "fuel_baseline_mae": 0.6619,
-          "mean_error": -0.195,
-          "model_total_err_pct": 0.204,
-          "baseline_total_err_pct": 1.4622
+          "n_laps": 29,
+          "model_mae": 0.5235,
+          "baseline_mae": 1.5127,
+          "fuel_baseline_mae": 0.4738,
+          "mean_error": -0.1658,
+          "model_total_err_pct": 0.1737,
+          "baseline_total_err_pct": 1.5758
         },
         {
           "driver": "TSU",
-          "n_laps": 30,
-          "model_mae": 0.4022,
-          "baseline_mae": 1.59,
-          "fuel_baseline_mae": 0.6392,
-          "mean_error": 0.1959,
-          "model_total_err_pct": 0.2061,
-          "baseline_total_err_pct": 1.4892
+          "n_laps": 29,
+          "model_mae": 0.3581,
+          "baseline_mae": 1.5863,
+          "fuel_baseline_mae": 0.3582,
+          "mean_error": 0.2309,
+          "model_total_err_pct": 0.2432,
+          "baseline_total_err_pct": 1.6039
         },
         {
           "driver": "VER",
-          "n_laps": 30,
-          "model_mae": 1.1906,
-          "baseline_mae": 2.5478,
-          "fuel_baseline_mae": 1.4817,
-          "mean_error": -0.977,
-          "model_total_err_pct": 1.0502,
-          "baseline_total_err_pct": 2.6336
+          "n_laps": 29,
+          "model_mae": 1.0503,
+          "baseline_mae": 2.5851,
+          "fuel_baseline_mae": 1.1998,
+          "mean_error": -0.9483,
+          "model_total_err_pct": 1.0209,
+          "baseline_total_err_pct": 2.7828
         },
         {
           "driver": "ZHO",
-          "n_laps": 34,
-          "model_mae": 0.5649,
-          "baseline_mae": 1.34,
-          "fuel_baseline_mae": 0.4067,
-          "mean_error": 0.4387,
-          "model_total_err_pct": 0.4605,
-          "baseline_total_err_pct": 1.2019
+          "n_laps": 33,
+          "model_mae": 0.5248,
+          "baseline_mae": 1.3095,
+          "fuel_baseline_mae": 0.4821,
+          "mean_error": 0.4375,
+          "model_total_err_pct": 0.4597,
+          "baseline_total_err_pct": 1.3144
         }
       ]
     },
@@ -1069,13 +1069,13 @@
     },
     {
       "race": "2023_japan",
-      "n_drivers": 8,
-      "n_laps": 263,
-      "model_mae": 0.486,
-      "baseline_mae": 1.4887,
-      "fuel_baseline_mae": 0.7515,
-      "model_total_err_pct_median": 0.4057,
-      "baseline_total_err_pct_median": 1.4703,
+      "n_drivers": 7,
+      "n_laps": 226,
+      "model_mae": 0.4705,
+      "baseline_mae": 1.5754,
+      "fuel_baseline_mae": 0.7513,
+      "model_total_err_pct_median": 0.3767,
+      "baseline_total_err_pct_median": 1.5224,
       "skipped_drivers": [
         "ALB",
         "ALO",
@@ -1085,6 +1085,7 @@
         "MAG",
         "OCO",
         "PER",
+        "PIA",
         "SAR",
         "STR",
         "TSU",
@@ -1094,82 +1095,72 @@
         {
           "driver": "GAS",
           "n_laps": 32,
-          "model_mae": 0.5609,
-          "baseline_mae": 2.266,
-          "fuel_baseline_mae": 0.8954,
-          "mean_error": -0.0866,
-          "model_total_err_pct": 0.0881,
-          "baseline_total_err_pct": 2.0527
+          "model_mae": 0.5358,
+          "baseline_mae": 2.2676,
+          "fuel_baseline_mae": 0.9073,
+          "mean_error": -0.0471,
+          "model_total_err_pct": 0.0479,
+          "baseline_total_err_pct": 2.0545
         },
         {
           "driver": "HAM",
           "n_laps": 34,
-          "model_mae": 0.3789,
-          "baseline_mae": 1.6074,
-          "fuel_baseline_mae": 0.6867,
-          "mean_error": 0.197,
-          "model_total_err_pct": 0.2014,
-          "baseline_total_err_pct": 1.6232
+          "model_mae": 0.4405,
+          "baseline_mae": 1.5188,
+          "fuel_baseline_mae": 0.7099,
+          "mean_error": 0.3433,
+          "model_total_err_pct": 0.3509,
+          "baseline_total_err_pct": 1.527
         },
         {
           "driver": "LEC",
           "n_laps": 33,
-          "model_mae": 0.4239,
-          "baseline_mae": 1.4416,
-          "fuel_baseline_mae": 0.6876,
-          "mean_error": 0.3864,
-          "model_total_err_pct": 0.395,
-          "baseline_total_err_pct": 1.4704
+          "model_mae": 0.4145,
+          "baseline_mae": 1.4895,
+          "fuel_baseline_mae": 0.6735,
+          "mean_error": 0.3685,
+          "model_total_err_pct": 0.3767,
+          "baseline_total_err_pct": 1.5224
         },
         {
           "driver": "NOR",
           "n_laps": 33,
-          "model_mae": 0.3998,
-          "baseline_mae": 1.561,
-          "fuel_baseline_mae": 0.655,
-          "mean_error": 0.323,
-          "model_total_err_pct": 0.3326,
-          "baseline_total_err_pct": 1.6007
-        },
-        {
-          "driver": "PIA",
-          "n_laps": 37,
-          "model_mae": 0.4795,
-          "baseline_mae": 1.2097,
-          "fuel_baseline_mae": 0.6364,
-          "mean_error": 0.4076,
-          "model_total_err_pct": 0.4163,
-          "baseline_total_err_pct": 1.1945
+          "model_mae": 0.3602,
+          "baseline_mae": 1.6696,
+          "fuel_baseline_mae": 0.6347,
+          "mean_error": 0.2405,
+          "model_total_err_pct": 0.2476,
+          "baseline_total_err_pct": 1.7188
         },
         {
           "driver": "RUS",
           "n_laps": 28,
-          "model_mae": 0.565,
-          "baseline_mae": 1.2358,
-          "fuel_baseline_mae": 0.9208,
-          "mean_error": 0.5488,
-          "model_total_err_pct": 0.5575,
-          "baseline_total_err_pct": 1.1768
+          "model_mae": 0.5807,
+          "baseline_mae": 1.2427,
+          "fuel_baseline_mae": 0.9188,
+          "mean_error": 0.5657,
+          "model_total_err_pct": 0.5747,
+          "baseline_total_err_pct": 1.185
         },
         {
           "driver": "SAI",
           "n_laps": 32,
-          "model_mae": 0.4867,
-          "baseline_mae": 1.4597,
-          "fuel_baseline_mae": 0.7633,
-          "mean_error": 0.4605,
-          "model_total_err_pct": 0.4704,
-          "baseline_total_err_pct": 1.4703
+          "model_mae": 0.4918,
+          "baseline_mae": 1.4956,
+          "fuel_baseline_mae": 0.7521,
+          "mean_error": 0.4567,
+          "model_total_err_pct": 0.4664,
+          "baseline_total_err_pct": 1.5093
         },
         {
           "driver": "VER",
           "n_laps": 34,
-          "model_mae": 0.6076,
-          "baseline_mae": 1.1535,
-          "fuel_baseline_mae": 0.8109,
-          "mean_error": 0.5598,
-          "model_total_err_pct": 0.5774,
-          "baseline_total_err_pct": 1.1899
+          "model_mae": 0.4893,
+          "baseline_mae": 1.3218,
+          "fuel_baseline_mae": 0.696,
+          "mean_error": 0.4214,
+          "model_total_err_pct": 0.4347,
+          "baseline_total_err_pct": 1.3635
         }
       ]
     },
