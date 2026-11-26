@@ -6,9 +6,11 @@ For each driver in a race:
   2. estimate the driver's pace from their first stint only;
   3. predict their clean laps in every later stint.
 
-The comparison is a naive baseline that expects every later lap to equal the
-driver's first-stint average. If the model cannot beat that, modelling fuel
-and tyre wear has added nothing.
+Two baselines put the result in context:
+  - naive: every later lap equals the driver's first-stint average;
+  - fuel-only: the first-stint average corrected for fuel burn, with no tyre
+    model at all. This is the one that matters: beating it shows the tyre
+    part of the model is adding something.
 """
 
 import numpy as np
@@ -43,11 +45,16 @@ def _score_driver(laps, clean, driver):
         for lap in later.itertuples()
     ])
     baseline = np.full(len(actual), first["LapTimeSec"].mean())
+    # Fuel-only baseline: no tyre model at all, just the car getting lighter.
+    remaining = lambda laps: (laps["TotalLaps"] - laps["LapNumber"]).to_numpy()
+    fuel_free = (first["LapTimeSec"].to_numpy() - params.fuel_effect * remaining(first)).mean()
+    fuel_baseline = fuel_free + params.fuel_effect * remaining(later)
     return {
         "driver": driver,
         "n_laps": int(len(actual)),
         "model_mae": float(np.abs(actual - predicted).mean()),
         "baseline_mae": float(np.abs(actual - baseline).mean()),
+        "fuel_baseline_mae": float(np.abs(actual - fuel_baseline).mean()),
         "mean_error": float((actual - predicted).mean()),
         "model_total_err_pct": float(abs(actual.sum() - predicted.sum()) / actual.sum() * 100),
         "baseline_total_err_pct": float(abs(actual.sum() - baseline.sum()) / actual.sum() * 100),
@@ -65,6 +72,7 @@ def _summary(scores):
         "n_laps": sum(s["n_laps"] for s in scores),
         "model_mae": _lap_weighted(scores, "model_mae"),
         "baseline_mae": _lap_weighted(scores, "baseline_mae"),
+        "fuel_baseline_mae": _lap_weighted(scores, "fuel_baseline_mae"),
         "model_total_err_pct_median": float(np.median([s["model_total_err_pct"] for s in scores])),
         "baseline_total_err_pct_median": float(
             np.median([s["baseline_total_err_pct"] for s in scores])

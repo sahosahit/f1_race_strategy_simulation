@@ -73,3 +73,9 @@ def test_validate_all_weights_races_by_laps_scored(monkeypatch):
     assert result["overall"]["n_laps"] == total
     assert result["overall"]["n_races"] == 2
     assert result["overall"]["n_drivers"] == 32
+
+
+def test_model_beats_the_fuel_only_baseline_on_data_it_generated(result):
+    # The fuel-only baseline knows the car gets lighter but has no tyre model.
+    assert result["model_mae"] < result["fuel_baseline_mae"]
+    assert all("fuel_baseline_mae" in d for d in result["per_driver"])

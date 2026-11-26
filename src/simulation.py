@@ -7,7 +7,8 @@ A lap time is built from fitted parameters (see src.params.RaceParams):
         + compound offset
         + fuel effect x laps of fuel still on board
         + tyre wear for the compound at its current age
-        + new-tyre effect on the first laps of a new set
+        + new-tyre effect on the first laps of a new set (in practice the first
+          flying lap: the lap before it is an out-lap, whose cost is in pit loss)
         + random lap-to-lap noise
 
 Base pace is the driver's lap time on the reference compound with an empty
@@ -64,6 +65,8 @@ def simulate_race(params: RaceParams, strategy, base_pace: float,
     Args:
         strategy: list of (compound, stint_length), e.g. [("SOFT", 20), ("HARD", 37)]
     """
+    if not strategy or any(length < 1 for _, length in strategy):
+        raise ValueError("A strategy needs one or more stints of at least 1 lap each.")
     stint_laps = sum(length for _, length in strategy)
     if stint_laps != params.total_laps:
         raise ValueError(

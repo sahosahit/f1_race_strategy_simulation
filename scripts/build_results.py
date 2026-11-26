@@ -9,18 +9,23 @@ comparison), and the results block in README.md. A test checks that the
 README block always matches these files.
 """
 
+import itertools
 import json
 import os
 import sys
+import warnings
+
+import numpy as np
+import pandas as pd
 
 REPO_ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, REPO_ROOT)
 
 from src.calibration import calibrate, clean_laps, driver_pace
-from src.config import MONTE_CARLO_RUNS, RACES
+from src.config import RACES, RANDOM_SEED
 from src.openf1_loader import load_race
 from src.params import load_params, params_path, save_params
-from src.simulation import monte_carlo_comparison, predict_lap_time
+from src.simulation import predict_lap_time
 from src.validation import validate_all
 
 RESULTS_DIR = os.path.join(REPO_ROOT, "results")
@@ -28,6 +33,8 @@ README_PATH = os.path.join(REPO_ROOT, "README.md")
 BLOCK_START = "<!-- results:start -->"
 BLOCK_END = "<!-- results:end -->"
 STRATEGY_RACE = "2023_bahrain"
+MIN_STINT = 8
+BOOTSTRAP_RESAMPLES = 300
 
 
 def race_name(slug):
@@ -57,7 +64,12 @@ def load_all_params():
 
 
 def expected_race_time(params, strategy, base_pace):
-    """Race time without noise: the average the Monte Carlo runs scatter around."""
+    """
+    Race time without lap noise.
+
+    Noise is drawn the same way for every strategy, so it averages out of a
+    comparison; this is the value the Monte Carlo runs scatter around.
+    """
     total, race_lap = params.pit_loss * (len(strategy) - 1), 1
     for compound, length in strategy:
         for tyre_age in range(length):
@@ -66,19 +78,95 @@ def expected_race_time(params, strategy, base_pace):
     return total
 
 
-def best_one_stop(params, base_pace, min_stint=10):
-    """Fastest one-stop over both orders of the two best-supported compounds."""
-    first, second = sorted(params.deg, key=lambda c: -params.n_laps_fitted[c])[:2]
-    options = [
-        [(a, pit_lap), (b, params.total_laps - pit_lap)]
-        for a, b in ((first, second), (second, first))
-        for pit_lap in range(min_stint, params.total_laps - min_stint + 1)
-    ]
-    return min(options, key=lambda s: expected_race_time(params, s, base_pace))
+def max_stint_lengths(laps, params):
+    """Longest stint the data can speak for: the oldest clean lap per fitted compound."""
+    clean = clean_laps(laps)
+    return {
+        compound: int(clean.loc[clean["Compound"] == compound, "TyreLife"].max()) + 1
+        for compound in params.deg
+    }
+
+
+def best_alternative(params, caps, exclude, min_stint=MIN_STINT):
+    """
+    Fastest one- or two-stop race that uses two or more compounds and keeps
+    every stint within `caps`, so the model is never asked about tyre ages
+    it has no data for. Returns None if no such race exists.
+    """
+    def stint_cost(compound, length):
+        # Fuel is left out: it adds the same amount to every strategy.
+        return sum(
+            predict_lap_time(params, 0.0, compound, age, params.total_laps)
+            for age in range(length)
+        )
+
+    costs = {
+        compound: {length: stint_cost(compound, length)
+                   for length in range(min_stint, caps[compound] + 1)}
+        for compound in params.deg
+    }
+    excluded = {tuple(map(tuple, strategy)) for strategy in exclude}
+    best, best_cost = None, float("inf")
+    for n_stints in (2, 3):
+        for compounds in itertools.product(sorted(params.deg), repeat=n_stints):
+            if len(set(compounds)) < 2:
+                continue
+            ranges = [list(costs[c]) for c in compounds[:-1]]
+            for lengths in itertools.product(*ranges):
+                last = params.total_laps - sum(lengths)
+                if last not in costs[compounds[-1]]:
+                    continue
+                strategy = tuple(zip(compounds, lengths + (last,)))
+                cost = params.pit_loss * (n_stints - 1) + sum(
+                    costs[c][n] for c, n in strategy
+                )
+                if cost < best_cost and strategy not in excluded:
+                    best, best_cost = strategy, cost
+    return list(best) if best else None
+
+
+def bootstrap_gap(laps, first, second, n_resamples=BOOTSTRAP_RESAMPLES, seed=RANDOM_SEED):
+    """
+    How sure is the gap between two strategies?
+
+    The race is refitted on drivers drawn at random with replacement, and
+    the gap (second minus first, so positive means `first` is faster) is
+    recomputed each time. This reflects uncertainty in the fitted wear
+    rates and pit loss, which is what actually decides the comparison.
+    """
+    rng = np.random.default_rng(seed)
+    drivers = sorted(laps["Driver"].unique())
+    by_driver = {driver: laps[laps["Driver"] == driver] for driver in drivers}
+    gaps = []
+    for _ in range(n_resamples):
+        drawn = rng.choice(drivers, size=len(drivers), replace=True)
+        resampled = pd.concat(
+            [by_driver[d].assign(Driver=f"{d}#{i}") for i, d in enumerate(drawn)]
+        )
+        with warnings.catch_warnings():
+            warnings.simplefilter("ignore", RuntimeWarning)
+            try:
+                params = calibrate(resampled)
+                gaps.append(expected_race_time(params, second, 0.0)
+                            - expected_race_time(params, first, 0.0))
+            except (ValueError, KeyError):
+                continue  # a compound or every pit stop was lost in this draw
+    gaps = np.array(gaps)
+    return {
+        "median": float(np.median(gaps)),
+        "p5": float(np.percentile(gaps, 5)),
+        "p95": float(np.percentile(gaps, 95)),
+        "share_first_faster": float((gaps > 0).mean()),
+        "n_resamples": int(len(gaps)),
+    }
+
+
+def label(strategy):
+    return " → ".join(f"{compound} ({length})" for compound, length in strategy)
 
 
 def build_strategy_example(slug=STRATEGY_RACE):
-    """Compare the winner's actual stints with the best one-stop the model finds."""
+    """Compare the winner's actual stints with the best alternative the model finds."""
     laps = load_race(slug)
     params = load_params(slug)
     finishers = laps.groupby("Driver")["LapTimeSec"].agg(["sum", "count"])
@@ -89,31 +177,36 @@ def build_strategy_example(slug=STRATEGY_RACE):
         (stint["Compound"].iloc[0], len(stint)) for _, stint in own.groupby("Stint", sort=True)
     ]
     base_pace = driver_pace(params, clean_laps(laps)[lambda t: t["Driver"] == winner])
-    one_stop = best_one_stop(params, base_pace)
+    caps = max_stint_lengths(laps, params)
+    alternative = best_alternative(params, caps, exclude=[actual])
 
-    def label(strategy):
-        return " → ".join(f"{compound} ({length})" for compound, length in strategy)
-
-    strategies = {label(actual): actual, label(one_stop): one_stop}
-    results = monte_carlo_comparison(params, strategies, base_pace, n_runs=MONTE_CARLO_RUNS)
+    # Where the real race time differs from the simulated one.
+    neutralised = own[own["Neutralised"]]
+    neutralised_excess = sum(
+        lap.LapTimeSec - predict_lap_time(params, base_pace, lap.Compound, int(lap.TyreLife),
+                                          int(lap.LapNumber), bool(lap.FittedNew))
+        for lap in neutralised.itertuples()
+    )
+    strategies = [{"label": label(actual), "kind": "winner's actual stints",
+                   "stops": len(actual) - 1,
+                   "expected_time": expected_race_time(params, actual, base_pace)}]
+    gap = None
+    if alternative:
+        strategies.append({"label": label(alternative), "kind": "best alternative found",
+                           "stops": len(alternative) - 1,
+                           "expected_time": expected_race_time(params, alternative, base_pace)})
+        gap = bootstrap_gap(laps, actual, alternative)
+        gap["point"] = strategies[1]["expected_time"] - strategies[0]["expected_time"]
     return {
         "race": slug,
         "winner": winner,
         "winner_actual_race_time": float(finishers.loc[winner, "sum"]),
-        "base_pace": base_pace,
+        "neutralised_laps": [int(n) for n in neutralised["LapNumber"]],
+        "neutralised_excess": float(neutralised_excess),
         "pit_loss": params.pit_loss,
-        "n_runs": MONTE_CARLO_RUNS,
-        "strategies": [
-            {
-                "label": name,
-                "kind": kind,
-                "stops": len(strategies[name]) - 1,
-                "mean": results[name]["mean"],
-                "p5": results[name]["p5"],
-                "p95": results[name]["p95"],
-            }
-            for name, kind in zip(strategies, ("winner's actual stints", "best one-stop found"))
-        ],
+        "max_stint_lengths": caps,
+        "strategies": strategies,
+        "gap": gap,
     }
 
 
@@ -123,7 +216,7 @@ def _wear_text(params):
         deg = params.deg[compound]
         text = f"{compound.title()} {deg.rate:+.3f}"
         if deg.breakpoint is not None:
-            text += f", then {deg.rate_after:+.3f} after lap {deg.breakpoint}"
+            text += f", then {deg.rate_after:+.3f} after tyre age {deg.breakpoint}"
         parts.append(f"{text} ({params.n_laps_fitted[compound]} laps)")
     return "; ".join(parts)
 
@@ -139,28 +232,32 @@ def render_results_block(validation, params, strategy):
     lines = [
         "### Accuracy on drivers the model did not see",
         "",
-        "| | Model | Naive baseline |",
-        "|---|---|---|",
-        f"| Mean error per lap | {overall['model_mae']:.2f} s | {overall['baseline_mae']:.2f} s |",
-        f"| Median error on total predicted time | {overall['model_total_err_pct_median']:.2f}% "
+        "| | Model | Fuel-only baseline | Naive baseline |",
+        "|---|---|---|---|",
+        f"| Mean absolute error per lap | {overall['model_mae']:.2f} s "
+        f"| {overall['fuel_baseline_mae']:.2f} s | {overall['baseline_mae']:.2f} s |",
+        f"| Median error on the summed time of the scored laps "
+        f"| {overall['model_total_err_pct_median']:.2f}% | — "
         f"| {overall['baseline_total_err_pct_median']:.2f}% |",
         "",
         f"Scored on {overall['n_laps']:,} laps from {overall['n_drivers']} driver-races "
         f"across {overall['n_races']} races.",
         "",
-        "| Race | Drivers scored | Drivers skipped | Laps | Model (s/lap) | Baseline (s/lap) |",
-        "|---|---|---|---|---|---|",
+        "| Race | Drivers scored | Drivers skipped | Laps | Model (s/lap) | Fuel-only (s/lap) "
+        "| Naive (s/lap) |",
+        "|---|---|---|---|---|---|---|",
     ]
     for race in validation["races"]:
         lines.append(
             f"| {race_name(race['race'])} | {race['n_drivers']} | {len(race['skipped_drivers'])} "
-            f"| {race['n_laps']} | {race['model_mae']:.2f} | {race['baseline_mae']:.2f} |"
+            f"| {race['n_laps']} | {race['model_mae']:.2f} | {race['fuel_baseline_mae']:.2f} "
+            f"| {race['baseline_mae']:.2f} |"
         )
     worse = [race_name(r["race"]) for r in validation["races"]
-             if r["model_mae"] >= r["baseline_mae"]]
+             if r["model_mae"] >= r["fuel_baseline_mae"]]
     lines += ["", (
-        f"The model did not beat the baseline in: {', '.join(worse)}." if worse
-        else "The model beat the baseline in every race."
+        f"The model did not beat the fuel-only baseline in: {', '.join(worse)}." if worse
+        else "The model beat both baselines in every race."
     )]
 
     lines += [
@@ -178,27 +275,53 @@ def render_results_block(validation, params, strategy):
             f"| {fitted.lap_noise_std:.2f} | {_wear_text(fitted)} | {_unfitted_text(fitted)} |"
         )
 
-    first, second = sorted(strategy["strategies"], key=lambda s: s["mean"])
+    caps = ", ".join(
+        f"{compound.title()} {length} laps"
+        for compound, length in sorted(strategy["max_stint_lengths"].items())
+    )
     lines += [
         "",
         f"### Worked example: {race_name(strategy['race'])}",
         "",
-        f"Simulated for the winner ({strategy['winner']}), {strategy['n_runs']:,} runs each, "
-        f"fitted pit loss {strategy['pit_loss']:.1f} s.",
+        f"Expected race time for the winner ({strategy['winner']}), fitted pit loss "
+        f"{strategy['pit_loss']:.1f} s.",
         "",
-        "| Strategy | What it is | Mean race time (s) | 5%–95% range (s) |",
+        "| Strategy | What it is | Stops | Expected race time (s) |",
         "|---|---|---|---|",
     ]
     for row in strategy["strategies"]:
         lines.append(
-            f"| {row['label']} | {row['kind']} | {row['mean']:.1f} "
-            f"| {row['p5']:.1f}–{row['p95']:.1f} |"
+            f"| {row['label']} | {row['kind']} | {row['stops']} | {row['expected_time']:.1f} |"
         )
+    lines.append("")
+    gap = strategy["gap"]
+    if gap is None:
+        lines.append(
+            "No alternative one- or two-stop race fits within the tyre ages seen in "
+            f"this race ({caps}), so there is nothing to compare against."
+        )
+    else:
+        ahead = "winner's actual stints" if gap["point"] > 0 else "alternative"
+        lines += [
+            f"The model puts the {ahead} ahead by {abs(gap['point']):.1f} s. Refitting on "
+            f"{gap['n_resamples']} random resamples of the drivers gives a 90% range of "
+            f"{gap['p5']:+.1f} to {gap['p95']:+.1f} s for that gap (positive means the "
+            f"winner's stints are faster), and the winner's stints come out ahead in "
+            f"{gap['share_first_faster']:.0%} of them.",
+            "",
+            "The alternative is the fastest one- or two-stop race using two compounds, with "
+            f"each stint capped at the longest seen in the race ({caps}), so the model is "
+            "not asked about tyre ages it has no data for.",
+        ]
+    simulated = strategy["strategies"][0]["expected_time"]
+    difference = strategy["winner_actual_race_time"] - simulated
+    laps_text = ", ".join(str(n) for n in strategy["neutralised_laps"]) or "none"
     lines += ["", (
-        f"The model puts the {first['kind']} ahead by {second['mean'] - first['mean']:.1f} s. "
-        f"The winner's real race time was {strategy['winner_actual_race_time']:.1f} s; the "
-        "simulation leaves out the standing start and traffic, so only the difference "
-        "between strategies is meaningful, not the absolute time."
+        f"The winner's real race time was {strategy['winner_actual_race_time']:.1f} s, "
+        f"{difference:.1f} s more than the simulated time. Of that, "
+        f"{strategy['neutralised_excess']:.1f} s is laps run under a safety car or virtual "
+        f"safety car (laps {laps_text}), which the simulation does not include. Only the "
+        "difference between strategies is meaningful, not the absolute time."
     )]
     return "\n".join(lines)
 

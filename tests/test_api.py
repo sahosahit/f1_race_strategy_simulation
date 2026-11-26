@@ -124,3 +124,25 @@ class TestConfig:
         assert parameters["pit_loss"] > 0
         assert "n_laps_fitted" in parameters
         assert data["simulation"]["monte_carlo_runs"] > 0
+
+
+class TestMalformedInput:
+    @pytest.mark.parametrize("strategy", [
+        [["SOFT"], ["HARD", 57]],
+        [["SOFT", "many"], ["HARD", 37]],
+        [["SOFT", -10], ["HARD", 67]],
+        [],
+    ])
+    def test_bad_strategy_is_an_error_not_a_crash(self, client, strategy):
+        response = client.post("/simulate/race", json={"strategy": strategy})
+        assert response.status_code == 200
+        assert "error" in response.json()
+
+    def test_compare_with_no_strategies_is_an_error(self, client):
+        response = client.post("/simulate/compare", json={"strategies": {}})
+        assert response.status_code == 200
+        assert "error" in response.json()
+
+    def test_fractional_stint_length_is_rejected(self, client, race):
+        strategy = [[race["b"], 20.5], [race["a"], race["total_laps"] - 20.5]]
+        assert "error" in client.post("/simulate/race", json={"strategy": strategy}).json()

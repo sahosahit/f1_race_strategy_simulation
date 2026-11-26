@@ -116,3 +116,17 @@ class TestMonteCarloComparison:
         result = monte_carlo_comparison(params, {"one": ONE_STOP}, 90.0, n_runs=400)["one"]
         # 57 independent laps of 0.3 s noise -> about 0.3 * sqrt(57) = 2.26 s
         assert result["std"] == pytest.approx(0.3 * np.sqrt(57), rel=0.15)
+
+
+class TestStrategyInput:
+    @pytest.mark.parametrize("strategy", [
+        [("SOFT", -10), ("HARD", 67)],
+        [("SOFT", 0), ("HARD", 57)],
+    ])
+    def test_stint_must_be_at_least_one_lap(self, params, strategy):
+        with pytest.raises(ValueError, match="at least 1 lap"):
+            simulate_race(params, strategy, 90.0, np.random.default_rng(0))
+
+    def test_empty_strategy_raises(self, params):
+        with pytest.raises(ValueError):
+            simulate_race(params, [], 90.0, np.random.default_rng(0))

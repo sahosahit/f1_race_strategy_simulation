@@ -1,29 +1,29 @@
 {
   "compound_offset": {
     "HARD": 0.0,
-    "MEDIUM": 0.26376699223179634
+    "MEDIUM": 0.265448359349125
   },
   "deg": {
     "HARD": {
       "breakpoint": null,
-      "rate": 0.0042091270295225875,
+      "rate": -0.018417385528270602,
       "rate_after": null
     },
     "MEDIUM": {
       "breakpoint": null,
-      "rate": -0.0030865322470444534,
+      "rate": -0.027182995756573434,
       "rate_after": null
     }
   },
-  "fuel_effect": 0.05640330029930094,
-  "lap_noise_std": 0.5584212384480093,
+  "fuel_effect": 0.0446961756165633,
+  "lap_noise_std": 0.6896424509830476,
   "n_laps_fitted": {
-    "HARD": 464,
-    "MEDIUM": 319,
+    "HARD": 477,
+    "MEDIUM": 320,
     "SOFT": 27
   },
-  "new_tyre_effect": 0.5748328004478602,
-  "pit_loss": 20.169172739413796,
+  "new_tyre_effect": 0.5460710583634921,
+  "pit_loss": 19.705328500794778,
   "race": "2023_saudi_arabia",
   "total_laps": 51
 }

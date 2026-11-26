@@ -2,25 +2,37 @@
   "race": "2023_bahrain",
   "winner": "VER",
   "winner_actual_race_time": 5637.076,
-  "base_pace": 94.0133,
-  "pit_loss": 24.4645,
-  "n_runs": 1500,
+  "neutralised_laps": [
+    40,
+    41,
+    42
+  ],
+  "neutralised_excess": 35.1904,
+  "pit_loss": 24.4309,
+  "max_stint_lengths": {
+    "HARD": 29,
+    "SOFT": 24
+  },
   "strategies": [
     {
       "label": "SOFT (14) \u2192 SOFT (22) \u2192 HARD (21)",
       "kind": "winner's actual stints",
       "stops": 2,
-      "mean": 5596.6019,
-      "p5": 5589.9689,
-      "p95": 5603.1808
+      "expected_time": 5596.2205
     },
     {
-      "label": "HARD (29) \u2192 SOFT (28)",
-      "kind": "best one-stop found",
-      "stops": 1,
-      "mean": 5602.8578,
-      "p5": 5596.3598,
-      "p95": 5609.5875
+      "label": "HARD (19) \u2192 HARD (20) \u2192 SOFT (18)",
+      "kind": "best alternative found",
+      "stops": 2,
+      "expected_time": 5592.9264
     }
-  ]
+  ],
+  "gap": {
+    "median": -3.4822,
+    "p5": -6.6936,
+    "p95": -0.8726,
+    "share_first_faster": 0.0233,
+    "n_resamples": 300,
+    "point": -3.2941
+  }
 }

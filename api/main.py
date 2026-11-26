@@ -55,7 +55,16 @@ class OptimizeRequest(BaseModel):
 
 
 def _as_strategy(stints):
-    return [(str(compound).upper(), int(laps)) for compound, laps in stints]
+    """Turn [["SOFT", 20], ["HARD", 37]] into tuples, rejecting anything malformed."""
+    strategy = []
+    for stint in stints:
+        if len(stint) != 2:
+            raise ValueError("Each stint must be [compound, laps].")
+        compound, laps = stint
+        if isinstance(laps, bool) or not isinstance(laps, int):
+            raise ValueError("Stint length must be a whole number of laps.")
+        strategy.append((str(compound).upper(), laps))
+    return strategy
 
 
 @app.get("/health")
@@ -71,8 +80,8 @@ async def health():
 
 @app.post("/simulate/race")
 async def simulate_race_endpoint(request: RaceSimRequest):
-    strategy = _as_strategy(request.strategy)
     try:
+        strategy = _as_strategy(request.strategy)
         race_time = simulate_race(PARAMS, strategy, request.base_pace, np.random.default_rng())
     except ValueError as error:
         return {"error": str(error)}
@@ -89,8 +98,10 @@ async def simulate_race_endpoint(request: RaceSimRequest):
 
 @app.post("/simulate/compare")
 async def simulate_compare_endpoint(request: CompareRequest):
-    strategies = {name: _as_strategy(stints) for name, stints in request.strategies.items()}
     try:
+        if not request.strategies:
+            raise ValueError("Give one or more strategies to compare.")
+        strategies = {name: _as_strategy(stints) for name, stints in request.strategies.items()}
         results = monte_carlo_comparison(
             PARAMS, strategies, request.base_pace, n_runs=request.n_runs
         )
