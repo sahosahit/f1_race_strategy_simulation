@@ -65,3 +65,18 @@ DEGRADATION = {
         ]
     },
 }
+
+# Races used for calibration and validation: slug -> OpenF1 session key.
+# All are 2023 Grands Prix run on dry tyres throughout.
+RACES = {
+    "2023_bahrain": 7953,
+    "2023_saudi_arabia": 7779,
+    "2023_miami": 9078,
+    "2023_spain": 9102,
+    "2023_hungary": 9133,
+    "2023_monza": 9157,
+    "2023_japan": 9173,
+    "2023_austin": 9213,
+    "2023_mexico_city": 9181,
+    "2023_abu_dhabi": 9197,
+}
