@@ -1,170 +1,103 @@
 """
-Race Strategy Simulation Engine.
-Monte Carlo simulation with piecewise tyre degradation, fuel effects,
-traffic modeling, and dynamic pit window decisions.
+Lap-time model and Monte Carlo race simulation for one car.
+
+A lap time is built from fitted parameters (see src.params.RaceParams):
+
+    lap = base pace
+        + compound offset
+        + fuel effect x laps of fuel still on board
+        + tyre wear for the compound at its current age
+        + new-tyre effect on the first laps of a new set
+        + random lap-to-lap noise
+
+Base pace is the driver's lap time on the reference compound with an empty
+tank and no tyre wear. The car is heaviest at the start, so the fuel term is
+largest on lap 1 and zero on the last lap.
+
+Limits: one car alone on the track. No traffic, overtaking or safety cars.
 """
 
 import numpy as np
-from .config import (
-    PIT_STOP_TIME, TOTAL_LAPS, MONTE_CARLO_RUNS, LAP_NOISE_STD,
-    FUEL_EFFECT_PER_LAP, WARMUP_PENALTY, WARMUP_LAPS,
-    FRESH_TYRE_BONUS, FRESH_TYRE_BONUS_LAPS,
-    TRAFFIC_PROBABILITY, TRAFFIC_PENALTY, TRAFFIC_TYRE_AGE_THRESHOLD,
-    DEGRADATION, RANDOM_SEED
-)
+
+from .config import MONTE_CARLO_RUNS, NEW_TYRE_LAPS, RANDOM_SEED
+from .params import RaceParams
 
 
-def get_tyre_degradation(compound, tyre_age):
+def tyre_wear(params: RaceParams, compound: str, tyre_age: int) -> float:
+    """Seconds lost to tyre wear on a tyre that has done `tyre_age` laps."""
+    if compound not in params.deg:
+        available = ", ".join(sorted(params.deg))
+        raise ValueError(
+            f"No fitted parameters for {compound} at {params.race}. "
+            f"Available compounds: {available}."
+        )
+    deg = params.deg[compound]
+    if deg.breakpoint is None or tyre_age <= deg.breakpoint:
+        return deg.rate * tyre_age
+    return deg.rate * deg.breakpoint + deg.rate_after * (tyre_age - deg.breakpoint)
+
+
+def predict_lap_time(params: RaceParams, base_pace: float, compound: str,
+                     tyre_age: int, race_lap: int, fitted_new: bool = True) -> float:
     """
-    Calculate cumulative tyre degradation using piecewise model.
+    Expected lap time, without noise.
 
     Args:
-        compound: 'SOFT', 'MEDIUM', or 'HARD'
-        tyre_age: laps on current tyre set
-
-    Returns:
-        Cumulative degradation in seconds
+        base_pace: lap time on the reference compound, empty tank, no wear
+        tyre_age: laps already done on this set (0 on its first lap)
+        race_lap: lap of the race, starting at 1
+        fitted_new: whether this set was new when fitted
     """
-    if compound not in DEGRADATION:
-        raise ValueError(f"Unknown compound: {compound}. Must be SOFT, MEDIUM, or HARD.")
-
-    phases = DEGRADATION[compound]['phases']
-    total_deg = 0.0
-    remaining_laps = tyre_age
-
-    for phase in phases:
-        start, end = phase['laps']
-        rate = phase['rate']
-
-        if end is None:
-            # Final phase - all remaining laps
-            laps_in_phase = max(0, remaining_laps - start)
-        else:
-            laps_in_phase = max(0, min(remaining_laps, end) - start)
-
-        total_deg += laps_in_phase * rate
-
-        if end is not None and remaining_laps <= end:
-            break
-
-    return total_deg
-
-
-def simulate_lap(base_pace, tyre_age, compound, race_lap, total_laps, laps_since_pit=None):
-    """
-    Simulate a single lap time with all effects.
-
-    Args:
-        base_pace: Driver's base lap time (seconds)
-        tyre_age: Laps on current tyre set
-        compound: Tyre compound ('SOFT', 'MEDIUM', 'HARD')
-        race_lap: Current race lap number
-        total_laps: Total laps in race
-        laps_since_pit: Laps since last pit stop (for fresh tyre bonus)
-
-    Returns:
-        Simulated lap time in seconds
-    """
-    # Base time
-    lap_time = base_pace
-
-    # Tyre degradation (piecewise)
-    lap_time += get_tyre_degradation(compound, tyre_age)
-
-    # Fuel effect (car gets lighter = faster)
-    fuel_remaining = total_laps - race_lap
-    lap_time -= fuel_remaining * FUEL_EFFECT_PER_LAP
-
-    # Warmup penalty (cold tyres)
-    if tyre_age < WARMUP_LAPS:
-        lap_time += WARMUP_PENALTY
-
-    # Fresh tyre bonus (undercut advantage)
-    if laps_since_pit is not None and laps_since_pit < FRESH_TYRE_BONUS_LAPS:
-        lap_time += FRESH_TYRE_BONUS  # Negative value = faster
-
-    # Traffic (more likely on old degraded tyres)
-    if tyre_age > TRAFFIC_TYRE_AGE_THRESHOLD:
-        if np.random.random() < TRAFFIC_PROBABILITY:
-            lap_time += TRAFFIC_PENALTY
-
-    # Stochastic noise
-    lap_time += np.random.normal(0, LAP_NOISE_STD)
-
+    wear = tyre_wear(params, compound, tyre_age)  # rejects compounds with no fit
+    lap_time = base_pace + params.compound_offset[compound] + wear
+    lap_time += params.fuel_effect * (params.total_laps - race_lap)
+    if fitted_new and tyre_age < NEW_TYRE_LAPS:
+        lap_time += params.new_tyre_effect
     return lap_time
 
 
-def simulate_stint(base_pace, compound, stint_length, start_race_lap, total_laps):
+def simulate_race(params: RaceParams, strategy, base_pace: float,
+                  rng: np.random.Generator) -> float:
     """
-    Simulate a complete stint.
-
-    Returns:
-        Total stint time in seconds
-    """
-    lap_times = []
-    for lap in range(stint_length):
-        tyre_age = lap
-        race_lap = start_race_lap + lap
-        laps_since_pit = lap
-
-        lt = simulate_lap(base_pace, tyre_age, compound, race_lap, total_laps, laps_since_pit)
-        lap_times.append(lt)
-
-    return sum(lap_times), lap_times
-
-
-def simulate_race(strategy, base_pace=93.0, total_laps=TOTAL_LAPS):
-    """
-    Simulate a full race with a given strategy.
+    Total race time for one strategy, with random lap-to-lap noise.
 
     Args:
-        strategy: List of (compound, stint_length) tuples
-                  e.g., [('MEDIUM', 30), ('HARD', 27)]
-        base_pace: Driver's baseline lap time
-        total_laps: Total race laps
+        strategy: list of (compound, stint_length), e.g. [("SOFT", 20), ("HARD", 37)]
+    """
+    stint_laps = sum(length for _, length in strategy)
+    if stint_laps != params.total_laps:
+        raise ValueError(
+            f"Strategy covers {stint_laps} laps but the race is {params.total_laps} laps."
+        )
+
+    total = params.pit_loss * (len(strategy) - 1)
+    race_lap = 1
+    for compound, length in strategy:
+        for tyre_age in range(length):
+            total += predict_lap_time(params, base_pace, compound, tyre_age, race_lap)
+            race_lap += 1
+    total += rng.normal(0.0, params.lap_noise_std, size=params.total_laps).sum()
+    return float(total)
+
+
+def monte_carlo_comparison(params: RaceParams, strategies, base_pace: float,
+                           n_runs: int = MONTE_CARLO_RUNS, seed: int = RANDOM_SEED):
+    """
+    Simulate each strategy `n_runs` times and summarise the race times.
 
     Returns:
-        Total race time in seconds
+        {name: {"mean", "std", "median", "p5", "p95", "times"}}
     """
-    total_time = 0.0
-    current_lap = 0
-
-    for i, (compound, stint_length) in enumerate(strategy):
-        stint_time, _ = simulate_stint(base_pace, compound, stint_length, current_lap, total_laps)
-        total_time += stint_time
-        current_lap += stint_length
-
-        # Add pit stop time (except after last stint)
-        if i < len(strategy) - 1:
-            total_time += PIT_STOP_TIME
-
-    return total_time
-
-
-def monte_carlo_comparison(strategies, base_pace=93.0, n_runs=MONTE_CARLO_RUNS):
-    """
-    Compare multiple strategies using Monte Carlo simulation.
-
-    Args:
-        strategies: Dict of {name: [(compound, stint_length), ...]}
-        base_pace: Driver's baseline lap time
-        n_runs: Number of Monte Carlo iterations
-
-    Returns:
-        Dict of {name: {'mean': float, 'std': float, 'times': list}}
-    """
-    np.random.seed(RANDOM_SEED)
+    rng = np.random.default_rng(seed)
     results = {}
-
     for name, strategy in strategies.items():
-        times = [simulate_race(strategy, base_pace) for _ in range(n_runs)]
+        times = [simulate_race(params, strategy, base_pace, rng) for _ in range(n_runs)]
         results[name] = {
-            'mean': np.mean(times),
-            'std': np.std(times),
-            'median': np.median(times),
-            'p5': np.percentile(times, 5),
-            'p95': np.percentile(times, 95),
-            'times': times,
+            "mean": float(np.mean(times)),
+            "std": float(np.std(times)),
+            "median": float(np.median(times)),
+            "p5": float(np.percentile(times, 5)),
+            "p95": float(np.percentile(times, 95)),
+            "times": times,
         }
-
     return results
